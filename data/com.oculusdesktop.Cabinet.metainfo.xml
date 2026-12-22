@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<component type="desktop-application">
+  <id>com.oculusdesktop.Cabinet</id>
+  <metadata_license>CC0-1.0</metadata_license>
+  <project_license>GPL-3.0-or-later</project_license>
+  <name>Cabinet</name>
+  <summary>Play small games, and have an AI agent make new ones</summary>
+  <description>
+    <p>
+      Cabinet is an arcade of small games that run in a window with no network. Describe a game and your coding agent
+      builds it in its own folder in your Cabinet folder; the agent starts after a snapshot, so a session that goes wrong
+      can be undone. Games that come with Cabinet are never changed: remixing one copies it first.
+    </p>
+  </description>
+  <launchable type="desktop-id">com.oculusdesktop.Cabinet.desktop</launchable>
+  <developer id="com.oculusdesktop">
+    <name>Oculus Desktop</name>
+  </developer>
+  <url type="homepage">https://github.com/oculus-desktop/oculus-cabinet</url>
+  <content_rating type="oars-1.1"/>
+  <releases>
+    <release version="27.0" date="2026-12-22">
+      <description>
+        <p>First release.</p>
+      </description>
+    </release>
+  </releases>
+</component>

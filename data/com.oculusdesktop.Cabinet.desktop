@@ -1,0 +1,11 @@
+[Desktop Entry]
+Name=Cabinet
+GenericName=Arcade
+Comment=Play small games, and have an AI agent make new ones
+Keywords=games;arcade;ai;agent;vibe;
+Exec=com.oculusdesktop.Cabinet
+Icon=com.oculusdesktop.Cabinet
+Terminal=false
+Type=Application
+Categories=GTK;Game;
+StartupNotify=true

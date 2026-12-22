@@ -1,0 +1,34 @@
+app-id: com.oculusdesktop.Cabinet
+runtime: com.oculusdesktop.Platform
+runtime-version: '27.0'
+sdk: com.oculusdesktop.Sdk
+command: com.oculusdesktop.Cabinet
+
+finish-args:
+  - --share=ipc
+  - --socket=wayland
+  - --socket=fallback-x11
+  - --device=dri
+  - --socket=pulseaudio
+  # No network: games never need it, and a game made by an agent must not be able to send anything out.
+  # The games the person has made. Nothing else of theirs is visible.
+  - --filesystem=~/Cabinet:create
+
+cleanup:
+  - /include
+  - /lib/pkgconfig
+  - /lib64/pkgconfig
+  - /share/gir-1.0
+  - /share/vala
+
+modules:
+  - name: cabinet
+    buildsystem: meson
+    run-tests: false
+    sources:
+      - type: dir
+        path: .
+        skip:
+          - .flatpak-builder
+          - build
+          - build-flatpak
