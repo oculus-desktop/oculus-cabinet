@@ -12,6 +12,9 @@ finish-args:
   - --socket=pulseaudio
   # No network: games never need it, and a game made by an agent must not be able to send anything out.
   # The games the person has made. Nothing else of theirs is visible.
+  # Whether AI is turned on: Cabinet quits without a window when it is off, so it asks the model service (and may start it)
+  - --filesystem=xdg-run/oculus-models
+  - --talk-name=com.oculusdesktop.Models1
   - --filesystem=~/Cabinet:create
 
 cleanup:
