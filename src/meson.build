@@ -3,6 +3,7 @@ executable(
     'main.vala',
     'Application.vala',
     'AiCheck.vala',
+    'AiOffDialog.vala',
     'Game.vala',
     'Library.vala',
     'GameView.vala',
