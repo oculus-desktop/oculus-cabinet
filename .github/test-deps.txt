@@ -1,0 +1,9 @@
+# Cabinet ships as a Flatpak, so there is no RPM spec to take these from
+pkgconfig(glib-2.0)
+pkgconfig(gio-2.0)
+pkgconfig(gtk4)
+pkgconfig(granite-9)
+pkgconfig(json-glib-1.0)
+pkgconfig(libsoup-3.0)
+pkgconfig(marble-core-1)
+pkgconfig(webkitgtk-6.0)
