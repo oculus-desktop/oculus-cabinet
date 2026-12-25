@@ -174,6 +174,8 @@ public class Cabinet.MainWindow : Gtk.ApplicationWindow {
         title_label.label = _("Cabinet");
         back_button.visible = false;
         new_button.visible = true;
+        // fill () leaves a running game on screen, so leave it here
+        stack.visible_child_name = "shelf";
         fill ();
     }
 

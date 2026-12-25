@@ -106,9 +106,9 @@ private void test_play_and_back () {
     var view = find_all<Cabinet.GameView> (window)[0];
     wait_for (() => view.uri != null && view.uri.has_prefix ("game://") && !view.is_loading, 60);
     window.activate_action ("win.back", null);
-    /* The game is unloaded and the header is the shelf's again. (The stack itself does not leave the "game" page at
-     * present, so that is not asserted: Back shows an empty view instead of the shelf.) */
+    /* The game is unloaded and the shelf is shown again */
     wait_for (() => view.uri == "about:blank", 60);
+    assert (stack.visible_child_name == "shelf");
     assert (button (window, "New Game…").visible);
 }
 
