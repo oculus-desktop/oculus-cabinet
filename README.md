@@ -18,6 +18,11 @@ An arcade of small games that run in a window with no network, and a way to have
 `CABINET_DIR` and `CABINET_DATA_DIR` replace `~/Cabinet` and the installed data; `CABINET_SCREENSHOT=<file>[,<seconds>[,<game>]]`
 saves the window (running the game, if named) and quits. Under a nested sandbox set `WEBKIT_DISABLE_SANDBOX_THIS_IS_DANGEROUS=1`.
 
+## Snapshot of a game
+
+`com.oculusdesktop.Cabinet --snapshot ~/Cabinet/NAME FILE.png` loads that game as playing it would, saves a picture and
+prints its console messages. The `oculus-make-game` agent skill runs it on an off-screen display.
+
 ## Not built yet
 
 Game art on the cards, sound and score tracking, sharing a game as a file, and running a game in a Flatpak-free preview while

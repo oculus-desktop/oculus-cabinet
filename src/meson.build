@@ -7,6 +7,7 @@ executable(
     'Game.vala',
     'Library.vala',
     'GameView.vala',
+    'Snapshot.vala',
     'AgentRequest.vala',
     'MainWindow.vala',
     dependencies: [
