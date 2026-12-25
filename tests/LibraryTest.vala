@@ -16,47 +16,51 @@ private void test_games_and_metadata () {
     put (own + "/stray.txt", "x");
 
     var maze = library.find ("maze");
-    assert (maze.title == "The Maze" && maze.description == "Find the way out.");
-    assert (maze.playable && !maze.bundled);
+    assert_cmpstr (maze.title, CompareOperator.EQ, "The Maze");
+    assert_cmpstr (maze.description, CompareOperator.EQ, "Find the way out.");
+    assert_true (maze.playable);
+    assert_false (maze.bundled);
 
     var unfinished = library.find ("unfinished");
-    assert (unfinished.title == "unfinished" && !unfinished.playable);
-    assert (library.find (".hidden") == null);
-    assert (library.find ("stray.txt") == null);
+    assert_cmpstr (unfinished.title, CompareOperator.EQ, "unfinished");
+    assert_false (unfinished.playable);
+    assert_null (library.find (".hidden"));
+    assert_null (library.find ("stray.txt"));
 
     var snake = library.find ("snake");
-    assert (snake.bundled && snake.title == "Snake");
+    assert_true (snake.bundled);
+    assert_cmpstr (snake.title, CompareOperator.EQ, "Snake");
 }
 
 private void test_own_copy_wins () {
     put (library.own_dir.get_path () + "/snake/index.html", "mine");
-    assert (!library.find ("snake").bundled);
+    assert_false (library.find ("snake").bundled);
 }
 
 private void test_folder_names () {
-    assert (library.free_slug ("  Space: The *Final* Game! ") == "space-the-final-game");
-    assert (library.free_slug ("¿¡!?") == "game");
-    assert (library.free_slug (string.nfill (60, 'a')).length == 40);
+    assert_cmpstr (library.free_slug ("  Space: The *Final* Game! "), CompareOperator.EQ, "space-the-final-game");
+    assert_cmpstr (library.free_slug ("¿¡!?"), CompareOperator.EQ, "game");
+    assert_cmpint (library.free_slug (string.nfill (60, 'a')).length, CompareOperator.EQ, 40);
     put (library.own_dir.get_path () + "/pong/index.html", "x");
     put (library.own_dir.get_path () + "/pong-2/index.html", "x");
-    assert (library.free_slug ("Pong") == "pong-3");
+    assert_cmpstr (library.free_slug ("Pong"), CompareOperator.EQ, "pong-3");
 }
 
 private void test_create_and_change () {
     try {
         var game = library.create ("Say \"Hi\"", "A game that greets you.");
-        assert (game.id == "say-hi");
+        assert_cmpstr (game.id, CompareOperator.EQ, "say-hi");
         /* The quotes survive the trip through meta.json */
-        assert (game.title == "Say \"Hi\"");
-        assert (!game.playable);
+        assert_cmpstr (game.title, CompareOperator.EQ, "Say \"Hi\"");
+        assert_false (game.playable);
         var brief = slurp (game.folder.get_path () + "/GAME.md");
-        assert (brief.has_prefix ("# Say \"Hi\"\n\n## The game\n\nA game that greets you.\n"));
-        assert (brief.has_suffix (slurp (library.rules_file.get_path ())));
+        assert_true (brief.has_prefix ("# Say \"Hi\"\n\n## The game\n\nA game that greets you.\n"));
+        assert_true (brief.has_suffix (slurp (library.rules_file.get_path ())));
 
         library.request_change (game, "Greet louder.");
         brief = slurp (game.folder.get_path () + "/GAME.md");
-        assert ("## Change to make\n\nGreet louder." in brief);
-        assert (!("A game that greets you." in brief));
+        assert_true ("## Change to make\n\nGreet louder." in brief);
+        assert_false ("A game that greets you." in brief);
     } catch (Error e) {
         error (e.message);
     }
@@ -72,10 +76,11 @@ private void test_remix () {
     try {
         var copy = library.remix (new Cabinet.Game ("source", File.new_for_path (source), true));
         var path = copy.folder.get_path ();
-        assert (copy.id == "original" && !copy.bundled);
-        assert (slurp (path + "/art/hero.svg") == "<svg/>");
+        assert_cmpstr (copy.id, CompareOperator.EQ, "original");
+        assert_false (copy.bundled);
+        assert_cmpstr (slurp (path + "/art/hero.svg"), CompareOperator.EQ, "<svg/>");
         /* Links are not followed out of the game */
-        assert (!FileUtils.test (path + "/link", FileTest.EXISTS));
+        assert_false (FileUtils.test (path + "/link", FileTest.EXISTS));
     } catch (Error e) {
         error (e.message);
     }
@@ -91,7 +96,7 @@ private void test_watching () {
 int main (string[] args) {
     test_setup (ref args);
     library = new Cabinet.Library ();
-    assert (library.own_dir.get_path () == sandbox + "/Cabinet");
+    assert_cmpstr (library.own_dir.get_path (), CompareOperator.EQ, sandbox + "/Cabinet");
 
     Test.add_func ("/library/games", test_games_and_metadata);
     Test.add_func ("/library/own-copy-wins", test_own_copy_wins);

@@ -40,13 +40,13 @@ private void test_sandbox () {
     wait_for (() => view.title != null && "|" in view.title, 60);
 
     /* Its own files only: not a sibling's, not through "..", not through a link, not the network, not the disk */
-    assert (view.title == "mine|refused|refused|refused|refused|refused");
+    assert_cmpstr (view.title, CompareOperator.EQ, "mine|refused|refused|refused|refused|refused");
 
     /* The page cannot leave for the web either */
     view.load_uri ("https://example.invalid/");
     var until = get_monotonic_time () + 500 * TimeSpan.MILLISECOND;
     wait_for (() => get_monotonic_time () > until);
-    assert (view.uri.has_prefix ("game://"));
+    assert_true (view.uri.has_prefix ("game://"));
     window.destroy ();
 }
 
@@ -56,16 +56,18 @@ private void test_snapshot () {
     var picture = sandbox + "/picture.png";
 
     /* Only games in the person's folder */
-    assert (Cabinet.Snapshot.run (sandbox, picture) == 2);
-    assert (Cabinet.Snapshot.run (own + "/missing", picture) == 2);
-    assert (!FileUtils.test (picture, FileTest.EXISTS));
+    assert_cmpint (Cabinet.Snapshot.run (sandbox, picture), CompareOperator.EQ, 2);
+    assert_cmpint (Cabinet.Snapshot.run (own + "/missing", picture), CompareOperator.EQ, 2);
+    assert_false (FileUtils.test (picture, FileTest.EXISTS));
 
-    assert (Cabinet.Snapshot.run (own + "/drawing", picture) == 0);
+    assert_cmpint (Cabinet.Snapshot.run (own + "/drawing", picture), CompareOperator.EQ, 0);
     try {
         var image = new Gdk.Pixbuf.from_file (picture);
         unowned uint8[] pixels = image.get_pixels_with_length ();
         var last = (image.height - 1) * image.rowstride + (image.width - 1) * image.n_channels;
-        assert (pixels[last] == 255 && pixels[last + 1] == 0 && pixels[last + 2] == 0);
+        assert_cmpint (pixels[last], CompareOperator.EQ, 255);
+        assert_cmpint (pixels[last + 1], CompareOperator.EQ, 0);
+        assert_cmpint (pixels[last + 2], CompareOperator.EQ, 0);
     } catch (Error e) {
         error (e.message);
     }

@@ -69,15 +69,15 @@ private void test_ai_off () {
     quiet.activate ();
     wait_for (() => quiet.get_windows ().length () > 0);
     var dialog = quiet.get_windows ().data;
-    assert (dialog is Cabinet.AiOffDialog);
-    assert (((Cabinet.AiOffDialog) dialog).primary_text == "AI is turned off");
-    assert (window_titled ("Cabinet") == null);
+    assert_true (dialog is Cabinet.AiOffDialog);
+    assert_cmpstr (((Cabinet.AiOffDialog) dialog).primary_text, CompareOperator.EQ, "AI is turned off");
+    assert_null (window_titled ("Cabinet"));
 
     /* Starting it again shows the same dialog, not a second one */
     quiet.activate ();
-    assert (quiet.get_windows ().length () == 1);
+    assert_cmpuint (quiet.get_windows ().length (), CompareOperator.EQ, 1);
     button (dialog, "Close").clicked ();
-    assert (quiet.get_windows ().length () == 0);
+    assert_cmpuint (quiet.get_windows ().length (), CompareOperator.EQ, 0);
     settings.set_boolean ("enabled", true);
 }
 
@@ -85,31 +85,31 @@ private void test_shelf () {
     app.activate ();
     wait_for (() => window_titled ("Cabinet") != null);
     var window = main_window ();
-    assert (has_label (window, "Snake"));
-    assert (has_label (window, "Comes with Cabinet"));
-    assert (button (window, "Move to Trash") == null);
+    assert_true (has_label (window, "Snake"));
+    assert_true (has_label (window, "Comes with Cabinet"));
+    assert_null (button (window, "Move to Trash"));
 
     /* A game the agent finishes appears by itself */
     put (sandbox + "/Cabinet/mine/index.html", "<title>Mine</title>");
     put (sandbox + "/Cabinet/mine/meta.json", """{"title": "Mine", "description": "All mine."}""");
     wait_for (() => has_label (window, "All mine."));
-    assert (button (window, "Move to Trash") != null);
+    assert_nonnull (button (window, "Move to Trash"));
 }
 
 private void test_play_and_back () {
     var window = main_window ();
     var stack = find_all<Gtk.Stack> (window)[0];
     button (window, "Play").clicked ();
-    assert (stack.visible_child_name == "game");
-    assert (!button (window, "New Game…").visible);
+    assert_cmpstr (stack.visible_child_name, CompareOperator.EQ, "game");
+    assert_false (button (window, "New Game…").visible);
 
     var view = find_all<Cabinet.GameView> (window)[0];
     wait_for (() => view.uri != null && view.uri.has_prefix ("game://") && !view.is_loading, 60);
     window.activate_action ("win.back", null);
     /* The game is unloaded and the shelf is shown again */
     wait_for (() => view.uri == "about:blank", 60);
-    assert (stack.visible_child_name == "shelf");
-    assert (button (window, "New Game…").visible);
+    assert_cmpstr (stack.visible_child_name, CompareOperator.EQ, "shelf");
+    assert_true (button (window, "New Game…").visible);
 }
 
 private void test_new_game () {
@@ -117,16 +117,16 @@ private void test_new_game () {
     window.activate_action ("win.new-game", null);
     var dialog = window_titled ("New Game");
     var create = button (dialog, "Create");
-    assert (!create.sensitive);
+    assert_false (create.sensitive);
     find_all<Gtk.TextView> (dialog)[0].buffer.text = "Breakout\nwith a very bouncy ball";
-    assert (create.sensitive);
+    assert_true (create.sensitive);
     create.clicked ();
 
-    assert (window_titled ("New Game") == null);
-    assert ("with a very bouncy ball" in slurp (sandbox + "/Cabinet/breakout/GAME.md"));
+    assert_null (window_titled ("New Game"));
+    assert_true ("with a very bouncy ball" in slurp (sandbox + "/Cabinet/breakout/GAME.md"));
     wait_for (() => FileUtils.test (sandbox + "/opened", FileTest.EXISTS));
     wait_for (() => slurp (sandbox + "/opened").has_suffix ("\n"));
-    assert (slurp (sandbox + "/opened") == "oculus-agent://cabinet?dir=%s\n".printf (
+    assert_cmpstr (slurp (sandbox + "/opened"), CompareOperator.EQ, "oculus-agent://cabinet?dir=%s\n".printf (
         Uri.escape_string (sandbox + "/Cabinet/breakout", null, false)));
 }
 
@@ -138,8 +138,8 @@ private void test_remix_bundled_game () {
     find_all<Gtk.TextView> (dialog)[0].buffer.text = "Make the snake blue";
     button (dialog, "Start").clicked ();
 
-    assert ("Make the snake blue" in slurp (sandbox + "/Cabinet/snake/GAME.md"));
-    assert (FileUtils.test (sandbox + "/Cabinet/snake/index.html", FileTest.EXISTS));
+    assert_true ("Make the snake blue" in slurp (sandbox + "/Cabinet/snake/GAME.md"));
+    assert_true (FileUtils.test (sandbox + "/Cabinet/snake/index.html", FileTest.EXISTS));
     wait_for (() => FileUtils.test (sandbox + "/opened", FileTest.EXISTS));
 }
 

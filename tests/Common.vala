@@ -5,6 +5,9 @@
 
 /* Every test works in a temporary home: the person's own games, trash and file associations are never touched */
 
+[CCode (cname = "g_assert_cmpint", cheader_filename = "glib.h")]
+extern void assert_cmpint64 (int64 n1, CompareOperator cmp, int64 n2);
+
 public delegate bool Condition ();
 
 public string sandbox;
@@ -48,7 +51,7 @@ public string slurp (string path) {
 public void wait_for (Condition condition, uint seconds = 10) {
     var deadline = get_monotonic_time () + seconds * TimeSpan.SECOND;
     while (!condition ()) {
-        assert (get_monotonic_time () < deadline);
+        assert_cmpint64 (get_monotonic_time (), CompareOperator.LT, deadline);
         if (!MainContext.default ().iteration (false)) {
             Thread.usleep (1000);
         }
