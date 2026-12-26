@@ -75,14 +75,19 @@ private void test_snapshot () {
 
 int main (string[] args) {
     test_setup (ref args);
+    var bus = bus_up ();
     if (!Gtk.init_check ()) {
+        bus.stop ();
         remove_sandbox ();
         return 77;
     }
 
-    Test.add_func ("/game-view/sandbox", test_sandbox);
-    Test.add_func ("/snapshot", test_snapshot);
+    var suite = new TestSuite ("game-view");
+    suite.add (new TestCase ("sandbox", sandbox_up, test_sandbox, remove_sandbox));
+    TestSuite.get_root ().add_suite ((owned) suite);
+    TestSuite.get_root ().add (new TestCase ("snapshot", sandbox_up, test_snapshot, remove_sandbox));
     var status = Test.run ();
+    bus_down (bus);
     remove_sandbox ();
     return status;
 }

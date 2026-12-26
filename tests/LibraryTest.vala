@@ -7,6 +7,17 @@
 
 private Cabinet.Library library;
 
+private void library_up () {
+    sandbox_up ();
+    library = new Cabinet.Library ();
+    assert_cmpstr (library.own_dir.get_path (), CompareOperator.EQ, sandbox + "/Cabinet");
+}
+
+private void library_down () {
+    library = null;
+    remove_sandbox ();
+}
+
 private void test_games_and_metadata () {
     var own = library.own_dir.get_path ();
     put (own + "/maze/index.html", "<p>maze</p>");
@@ -95,15 +106,14 @@ private void test_watching () {
 
 int main (string[] args) {
     test_setup (ref args);
-    library = new Cabinet.Library ();
-    assert_cmpstr (library.own_dir.get_path (), CompareOperator.EQ, sandbox + "/Cabinet");
-
-    Test.add_func ("/library/games", test_games_and_metadata);
-    Test.add_func ("/library/own-copy-wins", test_own_copy_wins);
-    Test.add_func ("/library/folder-names", test_folder_names);
-    Test.add_func ("/library/create-and-change", test_create_and_change);
-    Test.add_func ("/library/remix", test_remix);
-    Test.add_func ("/library/watching", test_watching);
+    var suite = new TestSuite ("library");
+    suite.add (new TestCase ("games", library_up, test_games_and_metadata, library_down));
+    suite.add (new TestCase ("own-copy-wins", library_up, test_own_copy_wins, library_down));
+    suite.add (new TestCase ("folder-names", library_up, test_folder_names, library_down));
+    suite.add (new TestCase ("create-and-change", library_up, test_create_and_change, library_down));
+    suite.add (new TestCase ("remix", library_up, test_remix, library_down));
+    suite.add (new TestCase ("watching", library_up, test_watching, library_down));
+    TestSuite.get_root ().add_suite ((owned) suite);
     var status = Test.run ();
     remove_sandbox ();
     return status;

@@ -29,6 +29,42 @@ public void test_setup (ref unowned string[] args) {
     Log.set_always_fatal (LogLevelFlags.LEVEL_ERROR | LogLevelFlags.LEVEL_CRITICAL);
 }
 
+/* The fixtures' halves: the temporary home is made afresh for every case. Its path stays the same, as GLib reads the
+ * folders under it only once. */
+public void sandbox_up () {
+    assert_cmpint (DirUtils.create_with_parents (sandbox, 0700), CompareOperator.EQ, 0);
+}
+
+/* A session bus of our own, which the programs under test register on. up () takes the display and the runtime folder
+ * away along with the session bus, so they are put back. */
+public TestDBus bus_up () {
+    string[] names = { "DISPLAY", "WAYLAND_DISPLAY", "XDG_RUNTIME_DIR" };
+    string?[] before = {};
+    foreach (unowned var name in names) {
+        before += Environment.get_variable (name);
+    }
+    var bus = new TestDBus (TestDBusFlags.NONE);
+    bus.up ();
+    for (var i = 0; i < names.length; i++) {
+        if (before[i] != null) {
+            Environment.set_variable (names[i], before[i], true);
+        }
+    }
+    Environment.set_variable ("DBUS_SYSTEM_BUS_ADDRESS", bus.get_bus_address (), true);
+    return bus;
+}
+
+/* Stops the bus without ending this process over its connections to it */
+public void bus_down (TestDBus bus) {
+    try {
+        Bus.get_sync (BusType.SESSION).exit_on_close = false;
+        Bus.get_sync (BusType.SYSTEM).exit_on_close = false;
+    } catch (IOError e) {
+        error (e.message);
+    }
+    bus.stop ();
+}
+
 public void put (string path, string contents) {
     DirUtils.create_with_parents (Path.get_dirname (path), 0755);
     try {

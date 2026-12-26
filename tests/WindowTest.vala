@@ -6,6 +6,7 @@
 /* The application and its window driven as a person would, with a script in the agent launcher's place */
 
 private Cabinet.Application app;
+private int apps = 0;
 
 private T[] find_all<T> (Gtk.Widget widget) {
     T[] found = {};
@@ -56,6 +57,41 @@ private Gtk.Widget main_window () {
     return window_titled ("Cabinet");
 }
 
+/* The desktop's handler for oculus-agent: links, standing in: it notes what it was asked to open */
+private void home_up () {
+    sandbox_up ();
+    put (sandbox + "/share/applications/fake-agent.desktop",
+        "[Desktop Entry]\nType=Application\nName=Fake Agent\nExec=sh -c 'echo \"$1\" > %s/opened' sh %%u\n".printf (sandbox)
+        + "MimeType=x-scheme-handler/oculus-agent;\n");
+    put (sandbox + "/config/mimeapps.list", "[Default Applications]\nx-scheme-handler/oculus-agent=fake-agent.desktop\n");
+}
+
+/* Closes what the case opened and removes its home */
+private void home_down () {
+    foreach (unowned var window in Gtk.Window.list_toplevels ()) {
+        if (window.visible) {
+            ((Gtk.Window) window).destroy ();
+        }
+    }
+    app = null;
+    new Settings ("com.oculusdesktop.ai").reset ("enabled");
+    remove_sandbox ();
+}
+
+/* A home, and an application of its own with its window open. Each has its own ID: one is kept per process. */
+private void window_up () {
+    home_up ();
+    app = new Cabinet.Application ();
+    app.application_id = "com.oculusdesktop.Cabinet.Test%d".printf (++apps);
+    try {
+        app.register ();
+    } catch (Error e) {
+        error (e.message);
+    }
+    app.activate ();
+    wait_for (() => window_titled ("Cabinet") != null);
+}
+
 private void test_ai_off () {
     var settings = new Settings ("com.oculusdesktop.ai");
     settings.set_boolean ("enabled", false);
@@ -82,8 +118,6 @@ private void test_ai_off () {
 }
 
 private void test_shelf () {
-    app.activate ();
-    wait_for (() => window_titled ("Cabinet") != null);
     var window = main_window ();
     assert_true (has_label (window, "Snake"));
     assert_true (has_label (window, "Comes with Cabinet"));
@@ -132,7 +166,6 @@ private void test_new_game () {
 
 private void test_remix_bundled_game () {
     var window = main_window ();
-    FileUtils.remove (sandbox + "/opened");
     button (window, "Make a copy to change with your agent").clicked ();
     var dialog = window_titled ("Remix “Snake”");
     find_all<Gtk.TextView> (dialog)[0].buffer.text = "Make the snake blue";
@@ -145,30 +178,25 @@ private void test_remix_bundled_game () {
 
 int main (string[] args) {
     test_setup (ref args);
-    /* The desktop's handler for oculus-agent: links, standing in: it notes what it was asked to open */
-    put (sandbox + "/share/applications/fake-agent.desktop",
-        "[Desktop Entry]\nType=Application\nName=Fake Agent\nExec=sh -c 'echo \"$1\" > %s/opened' sh %%u\n".printf (sandbox)
-        + "MimeType=x-scheme-handler/oculus-agent;\n");
-    put (sandbox + "/config/mimeapps.list", "[Default Applications]\nx-scheme-handler/oculus-agent=fake-agent.desktop\n");
+    var bus = bus_up ();
     Environment.set_variable ("GDK_DEBUG", "no-portals", true);
     if (!Gtk.init_check ()) {
+        bus.stop ();
         remove_sandbox ();
         return 77;
     }
 
-    app = new Cabinet.Application ();
-    try {
-        app.register ();
-    } catch (Error e) {
-        error (e.message);
-    }
-
-    Test.add_func ("/application/ai-off", test_ai_off);
-    Test.add_func ("/window/shelf", test_shelf);
-    Test.add_func ("/window/play-and-back", test_play_and_back);
-    Test.add_func ("/window/new-game", test_new_game);
-    Test.add_func ("/window/remix", test_remix_bundled_game);
+    var application = new TestSuite ("application");
+    application.add (new TestCase ("ai-off", home_up, test_ai_off, home_down));
+    TestSuite.get_root ().add_suite ((owned) application);
+    var window = new TestSuite ("window");
+    window.add (new TestCase ("shelf", window_up, test_shelf, home_down));
+    window.add (new TestCase ("play-and-back", window_up, test_play_and_back, home_down));
+    window.add (new TestCase ("new-game", window_up, test_new_game, home_down));
+    window.add (new TestCase ("remix", window_up, test_remix_bundled_game, home_down));
+    TestSuite.get_root ().add_suite ((owned) window);
     var status = Test.run ();
+    bus_down (bus);
     remove_sandbox ();
     return status;
 }

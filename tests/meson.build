@@ -15,8 +15,8 @@ test_env = [
     'GSETTINGS_SCHEMA_DIR=' + meson.current_build_dir(),
 ]
 
-# Each test gets a session bus of its own: the program registers its application id there
-dbus_run_session = find_program('dbus-run-session', required: false)
+# The window tests start a session bus of their own with GTestDBus, which needs dbus-daemon
+dbus_daemon = find_program('dbus-daemon', required: false)
 
 foreach name, source : {
     'library': 'LibraryTest.vala',
@@ -41,7 +41,7 @@ foreach name, source : {
         c_args: ['-DPKGDATADIR="@0@"'.format(meson.project_source_root() / 'data'), '-DLOCALEDIR="/usr/share/locale"'],
         build_by_default: false,
     )
-    if dbus_run_session.found()
-        test(name, dbus_run_session, args: ['--', exe], env: test_env, depends: [exe, test_schemas], timeout: 90)
+    if dbus_daemon.found()
+        test(name, exe, env: test_env, depends: test_schemas, timeout: 90)
     endif
 endforeach
