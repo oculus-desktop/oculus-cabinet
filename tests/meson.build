@@ -37,7 +37,7 @@ foreach name, source : {
         src / 'AgentRequest.vala',
         src / 'MainWindow.vala',
         dependencies: cabinet_deps,
-        vala_args: ['--pkg', 'config', '--pkg', 'marble-core-1', '--vapidir', meson.project_source_root() / 'vapi'],
+        vala_args: ['--pkg', 'config', '--pkg', 'marble-core-1', '--pkg', 'marble-9', '--vapidir', meson.project_source_root() / 'vapi'],
         c_args: ['-DPKGDATADIR="@0@"'.format(meson.project_source_root() / 'data'), '-DLOCALEDIR="/usr/share/locale"'],
         build_by_default: false,
     )

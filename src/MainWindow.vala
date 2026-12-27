@@ -61,7 +61,6 @@ public class Cabinet.MainWindow : Gtk.ApplicationWindow {
         title_label = new Gtk.Label (_("Cabinet"));
         title_label.add_css_class ("title");
         header.title_widget = title_label;
-        set_titlebar (header);
 
         grid = new Gtk.FlowBox () {
             selection_mode = NONE,
@@ -90,7 +89,13 @@ public class Cabinet.MainWindow : Gtk.ApplicationWindow {
         toast = new Granite.Toast ("");
         var overlay = new Gtk.Overlay () { child = stack };
         overlay.add_overlay (toast);
-        child = overlay;
+        // A flat window, which Stained Glass turns to glass: the header bar is part of the page
+        titlebar = new Gtk.Grid () { visible = false };
+        var page = new Marble.FlatPage ();
+        page.append (header);
+        overlay.vexpand = true;
+        page.append (overlay);
+        child = page;
 
         var new_action = new SimpleAction ("new-game", null);
         new_action.activate.connect (() => new_game ());

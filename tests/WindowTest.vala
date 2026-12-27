@@ -119,6 +119,8 @@ private void test_ai_off () {
 
 private void test_shelf () {
     var window = main_window ();
+    // A flat window, which themes can turn to glass
+    assert_true (window.has_css_class ("glass"));
     assert_true (has_label (window, "Snake"));
     assert_true (has_label (window, "Comes with Cabinet"));
     assert_null (button (window, "Move to Trash"));
